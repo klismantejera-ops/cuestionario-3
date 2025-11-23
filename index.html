@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Hardware y Redes de Cómputo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+        #start-screen {
+            text-align: center;
+        }
+        input[type="text"] {
+            padding: 8px;
+            margin: 10px;
+            width: 80%;
+            max-width: 300px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #ccc;
+        }
+        button:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+        .question {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .correct {
+            color: green;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: red;
+            font-weight: bold;
+        }
+        #results div {
+            margin-bottom: 15px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+            }
+            input[type="text"] {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen">
+        <label for="name">Nombre del estudiante:</label><br>
+        <input type="text" id="name" oninput="checkName()"><br>
+        <button id="start-btn" disabled onclick="startQuiz()">Iniciar Cuestionario</button>
+    </div>
+    <div id="quiz" style="display: none;"></div>
+    <div id="results" style="display: none;"></div>
+
+    <script>
+        const questionsBank = [
+            // Preguntas de Hardware (traducidas y seleccionadas)
+            {
+                question: "Cualquier componente físico de un sistema informático que podamos ver y tocar es",
+                options: ["Software", "Dispositivo periférico", "Hardware", "CPU"],
+                correct: 2
+            },
+            {
+                question: "La unidad del sistema que contiene la parte más vital de la computadora personal se llama",
+                options: ["CPU", "Chip BIOS", "Placa madre", "Monitor"],
+                correct: 2
+            },
+            {
+                question: "Una placa madre consta de",
+                options: ["CPU", "RAM y chip BIOS", "Ranuras de expansión", "Disipador de calor/ventilador", "Todo lo anterior"],
+                correct: 4
+            },
+            {
+                question: "¿Cuál de los siguientes se considera el cerebro de la computadora?",
+                options: ["Placa madre", "RAM", "CPU", "Chip BIOS"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes es principalmente responsable de convertir la entrada (datos) en salida significativa (información)?",
+                options: ["RAM", "CPU", "Dispositivo de almacenamiento", "Dispositivo de entrada y salida"],
+                correct: 1
+            },
+            {
+                question: "La Unidad Central de Procesamiento en una computadora consta de qué componentes principales?",
+                options: ["Unidad aritmético-lógica (ALU) y Unidad de Control", "Unidad de Control (CU)", "Registros", "ALU, Unidad de Control y Registros"],
+                correct: 3
+            },
+            {
+                question: "¿Cuál de los siguientes componentes de la CPU realiza operaciones aritméticas como suma, resta, división y multiplicación, y operaciones lógicas como AND, OR y NOT?",
+                options: ["CU", "ALU", "Ambos a y b", "Registro"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes componentes de la CPU controla dispositivos de entrada/salida, genera señales de control a otros componentes de la computadora como señales de lectura y escritura, y ejecuta instrucciones?",
+                options: ["ALU", "Acumulador", "Unidad de Control", "Ambos a y c"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes es la memoria más rápida en una computadora que almacena información?",
+                options: ["Registro", "Caché", "Memoria principal", "RAM"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál de los siguientes no es hardware?",
+                options: ["Chip de procesador", "Impresora", "Ratón", "Java"],
+                correct: 3
+            },
+            {
+                question: "¿Cuáles de los siguientes son los fabricantes predominantes de procesadores para computadoras de escritorio y portátiles?",
+                options: ["Intel", "AMD (Advanced Micro Devices)", "Motorola", "Ambos a y b"],
+                correct: 3
+            },
+            {
+                question: "¿Cuál de los siguientes es almacenamiento temporal utilizado para mantener datos usados en operaciones aritméticas y lógicas y almacenar sus resultados?",
+                options: ["ALU", "PC (Contador de programa)", "Acumulador", "IR (Registro de instrucciones)"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes es una ubicación de almacenamiento permanente dentro de la CPU utilizada para mantener un valor binario temporalmente para manipulación y/o cálculos simples?",
+                options: ["Memoria principal", "Memoria secundaria", "Registro", "Ambos a y b"],
+                correct: 2
+            },
+            {
+                question: "Los datos entran y salen de la CPU a través de cables incrustados llamados",
+                options: ["Bus", "Cables electrónicos", "Líneas", "Cables"],
+                correct: 0
+            },
+            {
+                question: "Los buses más comunes dentro de la microcomputadora son",
+                options: ["Bus de direcciones", "Bus de direcciones y Bus de datos", "Bus de direcciones y Bus de control", "Bus de direcciones, Bus de datos y Bus de control"],
+                correct: 3
+            },
+            // Preguntas de Redes (traducidas y seleccionadas)
+            {
+                question: "¿Qué es una red de computadoras?",
+                options: ["Un dispositivo utilizado para mostrar información en la pantalla de una computadora", "Una colección de computadoras y dispositivos interconectados que pueden comunicarse y compartir recursos", "Un tipo de software utilizado para crear documentos y presentaciones", "La carcasa física que protege los componentes internos de una computadora"],
+                correct: 1
+            },
+            {
+                question: "¿Qué es internet?",
+                options: ["Una red de redes de área local interconectadas", "Una colección de computadoras no relacionadas", "Interconexión de redes de área amplia", "Una sola red"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes es un ejemplo de Bluetooth?",
+                options: ["Red de área amplia", "Red privada virtual", "Red de área local", "Red de área personal"],
+                correct: 3
+            },
+            {
+                question: "¿Cuál de las siguientes redes de computadoras se construye sobre otra red?",
+                options: ["Red superpuesta", "Red principal", "Red previa", "Red jefe"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la forma completa de OSI?",
+                options: ["Implementación de servicio óptico", "Internet de servicio abierto", "Interconexión de sistema abierto", "Interfaz de sistema operativo"],
+                correct: 2
+            },
+            {
+                question: "Cuando una colección de varias computadoras aparece como un sistema coherente único para sus clientes, ¿cómo se llama esto?",
+                options: ["Sistema de correo", "Sistema de red", "Red de computadoras", "Sistema distribuido"],
+                correct: 3
+            },
+            {
+                question: "¿Cuántas capas hay en el modelo de referencia ISO OSI?",
+                options: ["7", "5", "4", "6"],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los nodos en una red de computadoras?",
+                options: ["La computadora que enruta los datos", "La computadora que termina los datos", "La computadora que origina los datos", "Todos los mencionados"],
+                correct: 3
+            },
+            {
+                question: "¿Cuál de los siguientes no es una función de la capa de red?",
+                options: ["Control de congestión", "Control de errores", "Enrutamiento", "Inter-red"],
+                correct: 1
+            },
+            {
+                question: "¿Cómo se comparte un solo canal por múltiples señales en una red de computadoras?",
+                options: ["Multiplexación", "Modulación de fase", "Modulación analógica", "Modulación digital"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál de los siguientes dispositivos envía paquetes entre redes procesando la información de enrutamiento incluida en el paquete?",
+                options: ["Firewall", "Puente", "Hub", "Router"],
+                correct: 3
+            },
+            {
+                question: "¿Cuál es el término para un punto final de un flujo de comunicación inter-proceso a través de una red de computadoras?",
+                options: ["Puerto", "Máquina", "Socket", "Tubería"],
+                correct: 2
+            },
+            {
+                question: "¿Cómo dos dispositivos se convierten en parte de una red?",
+                options: ["Los PID de los procesos que se ejecutan en diferentes dispositivos son los mismos", "Un proceso en un dispositivo puede intercambiar información con un proceso en otro dispositivo", "Un proceso está activo y otro inactivo", "Un proceso se ejecuta en ambos dispositivos"],
+                correct: 1
+            },
+            {
+                question: "¿De qué capa toma la capa de enlace de datos paquetes y los encapsula en tramas para transmisión?",
+                options: ["Capa de transporte", "Capa de aplicación", "Capa de red", "Capa física"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de estos no es un dispositivo de borde de red?",
+                options: ["Switch", "PC", "Smartphones", "Servidores"],
+                correct: 0
+            }
+        ];
+
+        function checkName() {
+            const nameInput = document.getElementById('name');
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = nameInput.value.trim() === '';
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('name').value;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+
+            // Barajar y seleccionar 10 preguntas
+            let questions = shuffle([...questionsBank]).slice(0, 10);
+
+            let quizHTML = '';
+            questions.forEach((q, index) => {
+                quizHTML += `
+                    <div class="question">
+                        <h3>Pregunta ${index + 1}: ${q.question}</h3>
+                        ${q.options.map((opt, optIndex) => `
+                            <label>
+                                <input type="radio" name="q${index}" value="${optIndex}">
+                                ${opt}
+                            </label><br>
+                        `).join('')}
+                    </div>
+                `;
+            });
+            quizHTML += '<button onclick="submitQuiz(\'' + name + '\', ' + JSON.stringify(questions) + ')">Enviar</button>';
+            document.getElementById('quiz').innerHTML = quizHTML;
+        }
+
+        function submitQuiz(name, questions) {
+            let score = 0;
+            let resultsHTML = `<h2>Resultados para ${name}</h2>`;
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const userAnswer = selected ? parseInt(selected.value) : -1;
+                const isCorrect = userAnswer === q.correct;
+                if (isCorrect) score++;
+                resultsHTML += `
+                    <div class="${isCorrect ? 'correct' : 'incorrect'}">
+                        Pregunta ${index + 1}: ${q.question}<br>
+                        Tu respuesta: ${userAnswer !== -1 ? q.options[userAnswer] : 'No respondida'}<br>
+                        Respuesta correcta: ${q.options[q.correct]}
+                    </div>
+                `;
+            });
+            resultsHTML += `<h3>Puntuación: ${score}/10</h3>`;
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').innerHTML = resultsHTML;
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
